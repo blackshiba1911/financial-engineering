@@ -44,7 +44,7 @@
 
     /* Header */
     header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -88,38 +88,51 @@
     }
 
     .step-pill {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 600;
       background: var(--bg-pill);
       color: var(--text-muted);
-      text-decoration: none;
+      border: none;
+      cursor: pointer;
       transition: all 0.2s;
     }
 
     .step-pill:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .step-pill.active {
       background: var(--primary);
       color: #fff;
     }
 
-    /* Layout */
+    /* Layout & Wizard Pagination */
     main {
       max-width: 1040px;
       margin: 28px auto 0;
       padding: 0 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
     }
 
     .stage-card {
+      display: none;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 26px;
       box-shadow: var(--shadow);
-      scroll-margin-top: 76px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage-card.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .stage-header {
@@ -548,11 +561,22 @@
       font-weight: 600;
     }
 
+    /* Bottom Stepper Navigation */
+    .stage-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
     .btn-primary {
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 11px 20px;
+      padding: 11px 22px;
       border-radius: var(--radius-sm);
       font-size: 0.92rem;
       font-weight: 600;
@@ -564,9 +588,25 @@
       background: var(--primary-dark);
     }
 
+    .btn-secondary {
+      background: var(--bg-pill);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-light);
+    }
+
     footer {
       text-align: center;
-      margin-top: 36px;
+      margin-top: 32px;
       font-size: 0.82rem;
       color: var(--text-muted);
     }
@@ -581,20 +621,20 @@
       <span>個人化資金防護與目標配置系統</span>
     </div>
     <nav class="step-pills">
-      <a href="#stage1" class="step-pill">01 收支與底牌</a>
-      <a href="#stage2" class="step-pill">02 風險防護罩</a>
-      <a href="#stage3" class="step-pill">03 目標與保底</a>
-      <a href="#stage4" class="step-pill">04 評估書</a>
+      <button type="button" class="step-pill active" data-step="1" onclick="goToStep(1)">01 收支與底牌</button>
+      <button type="button" class="step-pill" data-step="2" onclick="goToStep(2)">02 風險防護罩</button>
+      <button type="button" class="step-pill" data-step="3" onclick="goToStep(3)">03 目標與保底</button>
+      <button type="button" class="step-pill" data-step="4" onclick="goToStep(4)">04 評估書</button>
     </nav>
   </div>
 </header>
 
 <main>
   <!-- 階段一：收支診斷與幸福數字 -->
-  <section id="stage1" class="stage-card">
+  <section id="stage1" class="stage-card active">
     <div class="stage-header">
       <div>
-        <span class="stage-badge">STAGE 01｜資金流向與安全底牌</span>
+        <span class="stage-badge">STAGE 01 / 04｜資金流向與安全底牌</span>
         <h2 class="stage-title">收支診斷與「幸福數字」計算機</h2>
         <p class="stage-desc">先盤點每月主動與被動現金流，扣除日常低消與安全底牌，找出可安心運用的配置空間。</p>
       </div>
@@ -756,13 +796,18 @@
         <div class="metric-sub" id="deployableCashText">可安心投入配置餘額：$0</div>
       </div>
     </div>
+
+    <div class="stage-footer">
+      <span style="font-size: 0.84rem; color: var(--text-muted);">第 1 頁，共 4 頁</span>
+      <button type="button" class="btn-primary" onclick="goToStep(2)">下一步：檢視風險防護罩 →</button>
+    </div>
   </section>
 
   <!-- 階段二：風險防護罩與日薪對照 -->
   <section id="stage2" class="stage-card">
     <div class="stage-header">
       <div>
-        <span class="stage-badge">STAGE 02｜風險防火牆</span>
+        <span class="stage-badge">STAGE 02 / 04｜風險防火牆</span>
         <h2 class="stage-title">風險防護罩與日薪停工對照</h2>
         <p class="stage-desc">以固定工作收入換算日薪，檢視突發醫療與停工期間對累積本金的衝擊。</p>
       </div>
@@ -823,13 +868,18 @@
         </div>
       </label>
     </div>
+
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(1)">← 上一步：收支與底牌</button>
+      <button type="button" class="btn-primary" onclick="goToStep(3)">下一步：設定目標與保底試算 →</button>
+    </div>
   </section>
 
   <!-- 階段三：目標階梯與保底下限模擬 -->
   <section id="stage3" class="stage-card">
     <div class="stage-header">
       <div>
-        <span class="stage-badge">STAGE 03｜時間與下限思維</span>
+        <span class="stage-badge">STAGE 03 / 04｜時間與下限思維</span>
         <h2 class="stage-title">目標階梯與保底下限模擬器</h2>
         <p class="stage-desc">先求穩健累積第一筆本金，再透過保守年化報酬試算長期可達成的保底資產與開銷抵繳率。</p>
       </div>
@@ -884,13 +934,18 @@
         <div class="metric-sub" id="milestoneText">已可全額自動支應「生活電信／訂閱」開銷</div>
       </div>
     </div>
+
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(2)">← 上一步：風險防護罩</button>
+      <button type="button" class="btn-primary" onclick="goToStep(4)">下一步：查看財務工程評估書 →</button>
+    </div>
   </section>
 
   <!-- 階段四：財務工程評估書 -->
   <section id="stage4" class="stage-card">
     <div class="stage-header">
       <div>
-        <span class="stage-badge">STAGE 04｜診斷總結</span>
+        <span class="stage-badge">STAGE 04 / 04｜診斷總結</span>
         <h2 class="stage-title">財務工程評估書</h2>
         <p class="stage-desc">彙整目前現況與目標配置前後對比，可一鍵複製摘要保存或進一步討論。</p>
       </div>
@@ -940,6 +995,11 @@
       2. 檢視四大基礎醫療與意外防護缺口，運用目標防護預算建立資產防火牆。<br />
       3. 每月發薪日自動轉出資產累積提存金，朝向第一階段目標穩步推進。
     </div>
+
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(3)">← 上一步：目標與保底</button>
+      <button type="button" class="btn-secondary" onclick="goToStep(1)">回到第 1 頁重新試算</button>
+    </div>
   </section>
 </main>
 
@@ -948,6 +1008,18 @@
 </footer>
 
 <script>
+  // 分頁切換控制
+  function goToStep(stepNum) {
+    document.querySelectorAll(".stage-card").forEach((card, idx) => {
+      card.classList.toggle("active", idx + 1 === stepNum);
+    });
+    document.querySelectorAll(".step-pill").forEach((pill) => {
+      pill.classList.toggle("active", parseInt(pill.dataset.step, 10) === stepNum);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    recalcAll();
+  }
+
   // 千分位格式化與純數字解析工具
   function parseMoney(id) {
     const el = document.getElementById(id);
