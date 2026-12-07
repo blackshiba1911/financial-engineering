@@ -165,8 +165,7 @@
     .alert-green { background: var(--accent-green-bg); border-left: 5px solid var(--accent-green); }
     .alert-blue { background: var(--accent-blue-bg); border-left: 5px solid var(--accent-blue); }
     .alert-red { background: var(--accent-red-bg); border: 1.5px solid var(--accent-red); border-left: 6px solid var(--accent-red); color: var(--text-main); }
-    .red-big { color: var(--accent-red); font-size: 1.32rem; font-weight: 800; letter-spacing: 0.3px; }
-    .red-inline { color: var(--accent-red); font-size: 1.02rem; font-weight: 800; }
+    .red-big { color: var(--accent-red); font-size: 1.36rem; font-weight: 800; letter-spacing: 0.3px; }
 
     .passive-breakdown { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
     .pb-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.86rem; border-bottom: 1px dashed var(--border); }
@@ -270,7 +269,6 @@
       <div class="money-field" style="width: 180px;"><input type="text" id="existingIns" class="money-input" value="0" inputmode="numeric" /></div>
     </div>
 
-    <!-- 第一頁即時收支統計總覽卡 -->
     <div class="grid-3" style="margin-top: 18px;">
       <div class="metric-card">
         <div class="metric-label">每月總收入（固定＋被動）</div>
@@ -289,7 +287,6 @@
       </div>
     </div>
 
-    <!-- 目標三池資金配置 -->
     <div class="alloc-panel">
       <div class="alloc-top">
         <div>
@@ -484,37 +481,37 @@
       <div>
         <span class="stage-badge">STAGE 03 / 04｜雙向目標推算引擎</span>
         <h2 class="stage-title">人生目標階梯與資產累積試算</h2>
-        <div class="takeaway-pill">兩種模式均支援具體目標名稱、金額、期限、獨立報酬率與資金用途設定</div>
+        <div class="takeaway-pill">模式 A 輸入「目標金額」反推每月應提存；模式 B 輸入「每月可投入金額」檢算重疊預算與累積資產</div>
       </div>
     </div>
 
     <!-- 雙模式切換器 -->
     <div class="s3-mode-bar">
       <button type="button" id="btnS3GoalMode" class="s3-mode-btn active" onclick="setS3Mode('goal')">
-        <strong>模式 A｜目標導向回推（先定夢想，反推每月需提存多少）</strong>
+        <strong>模式 A｜目標導向回推（輸入目標金額，反推每月需提存多少）</strong>
         <span>依各目標金額、期限與獨立年化報酬率，反推達成所有目標每月應提存金額</span>
       </button>
       <button type="button" id="btnS3CapMode" class="s3-mode-btn" onclick="setS3Mode('capacity')">
-        <strong>模式 B｜現況能力推算（依目前預算，檢驗各目標期限能存多少）</strong>
-        <span>以第一頁可投入餘額與每月累積預算為基準，正向壓力測試各目標是否達標</span>
+        <strong>模式 B｜現況能力推算（輸入各目標每月投入金額，推算期滿累積資產）</strong>
+        <span>針對各目標設定每月投入金額與期限，自動加總重疊期投入總計並防呆超支預警</span>
       </button>
     </div>
 
-    <!-- 模式 B 專屬現況基準橫幅 -->
+    <!-- 模式 B 專屬可投資預算上限橫幅 -->
     <div id="s3CapBanner" class="cap-banner" style="display: none;">
-      <span><strong>模式 B 固定執行基準：</strong>期初可投入餘額 <strong id="capStartCash">$0</strong> ＋ 每月資產累積預算 <strong id="capMonthlyAmt">$12,000 / 月</strong></span>
-      <span style="color: var(--text-muted); font-size: 0.8rem;">依下列目標期限與各自報酬率逐期推進檢驗</span>
+      <span><strong>模式 B 可投資預算上限（來自第 1 頁資產累積池）：</strong>每月可投資預算 <strong id="capMonthlyAmt" style="color:var(--primary-dark);">$12,000 / 月</strong>（另期初可投入餘額 <strong id="capStartCash">$0</strong>）</span>
+      <span style="color: var(--text-muted); font-size: 0.8rem;">若多個目標重疊期間每月合計投入超過上限，將以紅色大字標示</span>
     </div>
 
-    <!-- 共用具體多目標清單（模式 A 與模式 B 皆可編輯目標名稱、金額、期限、獨立報酬率、資金用途） -->
+    <!-- 動態目標清單 -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
-      <strong style="font-size: 0.95rem; color: var(--primary-dark);">人生階段目標清單（可自由新增或刪除，獨立設定報酬率與資金用途）</strong>
-      <span id="s3ListHint" style="font-size: 0.8rem; color: var(--text-muted);">目前顯示：各目標逆向反推每月所需提存金額</span>
+      <strong id="s3ListTitle" style="font-size: 0.95rem; color: var(--primary-dark);">人生階段目標清單（輸入目標金額，反推每月所需提存）</strong>
+      <span id="s3ListHint" style="font-size: 0.8rem; color: var(--text-muted);">每個目標可獨立設定年化報酬率與資金用途性質</span>
     </div>
     <div id="goalListContainer" class="goal-list"></div>
     <button type="button" class="btn-add-goal" onclick="addGoalRow()">＋ 新增一項人生目標（購車、成家、頭期款、退休等）</button>
 
-    <!-- 醒目紅字缺口提醒 / 達標提示橫幅 -->
+    <!-- 醒目紅字缺口／超支提醒橫幅 -->
     <div id="s3MainAlert" class="alert-box alert-green"></div>
 
     <!-- 三張核心結果卡 -->
@@ -754,42 +751,51 @@
     setTimeout(() => el.classList.toggle("active", el.querySelector("input").checked), 0);
   }
 
-  // 階段三：雙模式切換（模式 A 與模式 B 共用具體多目標清單）
+  // 階段三：雙模式獨立資料結構（模式A輸入目標金額，模式B輸入每月可投入金額）
   let s3Mode = "goal";
+  let goalsModeA = [
+    { id: 1, name: "購車／旅遊預備金", amount: 300000, years: 3, rate: 3.0, type: "spend" },
+    { id: 2, name: "成家／置產頭期款", amount: 1500000, years: 8, rate: 5.5, type: "spend" }
+  ];
+  let goalsModeB = [
+    { id: 101, name: "購車／旅遊專戶", monthly: 5000, years: 3, rate: 3.0, type: "spend" },
+    { id: 102, name: "長期資產累積專戶", monthly: 9000, years: 10, rate: 5.5, type: "cashflow" }
+  ];
+  let nextGoalId = 200;
+
   function setS3Mode(mode) {
     s3Mode = mode;
     document.getElementById("btnS3GoalMode").classList.toggle("active", mode === "goal");
     document.getElementById("btnS3CapMode").classList.toggle("active", mode === "capacity");
     document.getElementById("s3CapBanner").style.display = mode === "capacity" ? "flex" : "none";
-    document.getElementById("s3ListHint").textContent = mode === "goal"
-      ? "目前顯示：依各目標金額與期限反推「每月需提存多少錢」"
-      : "目前顯示：以第一頁現況每月預算進行「各目標期限達標檢驗」";
+    document.getElementById("s3ListTitle").textContent = mode === "goal"
+      ? "人生階段目標清單（輸入目標金額，反推每月所需提存）"
+      : "現況能力配置清單（輸入針對該筆目標之每月可投入金額）";
+    renderGoals();
     recalcAll();
   }
-
-  let goalsData = [
-    { id: 1, name: "購車／旅遊預備金", amount: 300000, years: 3, rate: 3.0, type: "spend" },
-    { id: 2, name: "成家／置產頭期款", amount: 1500000, years: 8, rate: 5.5, type: "spend" }
-  ];
-  let nextGoalId = 3;
 
   function renderGoals() {
     const box = document.getElementById("goalListContainer");
     box.innerHTML = "";
-    goalsData.forEach((g) => {
+    const list = s3Mode === "goal" ? goalsModeA : goalsModeB;
+    const moneyLabel = s3Mode === "goal" ? "目標金額" : "每月可投入金額";
+    const fieldKey = s3Mode === "goal" ? "amount" : "monthly";
+
+    list.forEach((g) => {
       const row = document.createElement("div");
       row.className = "goal-row-card";
       row.innerHTML = `
         <div class="goal-row-grid">
           <div><span class="mini-lbl">目標名稱</span><input type="text" class="text-input" value="${g.name}" oninput="updateGoal(${g.id},'name',this.value)" /></div>
-          <div><span class="mini-lbl">目標金額</span><div class="money-field"><input type="text" class="money-input goal-amt-inp" value="${fmtNum(g.amount)}" inputmode="numeric" /></div></div>
+          <div><span class="mini-lbl">${moneyLabel}</span><div class="money-field"><input type="text" class="money-input goal-amt-inp" value="${fmtNum(g[fieldKey])}" inputmode="numeric" /></div></div>
           <div><span class="mini-lbl">目標期限（年）</span><input type="number" class="text-input" value="${g.years}" min="1" max="50" oninput="updateGoal(${g.id},'years',this.value)" /></div>
           <div><span class="mini-lbl">假設年化報酬（%）</span><input type="number" class="text-input" value="${g.rate}" min="0" max="20" step="0.5" oninput="updateGoal(${g.id},'rate',this.value)" /></div>
           <div><span class="mini-lbl">資金用途性質</span><select class="select-input" onchange="updateGoal(${g.id},'type',this.value)">
             <option value="spend" ${g.type === "spend" ? "selected" : ""}>一次性提領（到期花掉）</option>
             <option value="cashflow" ${g.type === "cashflow" ? "selected" : ""}>累積現金流（長期保留）</option>
           </select></div>
-          <div><button type="button" class="btn-del" onclick="removeGoal(${g.id})" ${goalsData.length <= 1 ? "disabled style='opacity:0.4;'" : ""}>刪除</button></div>
+          <div><button type="button" class="btn-del" onclick="removeGoal(${g.id})" ${list.length <= 1 ? "disabled style='opacity:0.4;'" : ""}>刪除</button></div>
         </div>
         <div class="goal-row-feedback" id="goalFb_${g.id}"></div>
       `;
@@ -798,14 +804,15 @@
         const d = e.target.value.replace(/[^\d]/g, "");
         const num = d ? parseInt(d, 10) : 0;
         e.target.value = num.toLocaleString("en-US");
-        g.amount = num;
+        g[fieldKey] = num;
         recalcAll();
       });
     });
   }
 
   function updateGoal(id, field, val) {
-    const g = goalsData.find((x) => x.id === id);
+    const list = s3Mode === "goal" ? goalsModeA : goalsModeB;
+    const g = list.find((x) => x.id === id);
     if (!g) return;
     if (field === "years") g.years = Math.max(1, Math.min(50, parseInt(val, 10) || 1));
     else if (field === "rate") g.rate = Math.max(0, Math.min(25, parseFloat(val) || 0));
@@ -814,14 +821,23 @@
   }
 
   function addGoalRow() {
-    goalsData.push({ id: nextGoalId++, name: "退休自由現金流本金", amount: 3000000, years: 15, rate: 6.0, type: "cashflow" });
+    if (s3Mode === "goal") {
+      goalsModeA.push({ id: nextGoalId++, name: "退休自由現金流本金", amount: 3000000, years: 15, rate: 6.0, type: "cashflow" });
+    } else {
+      goalsModeB.push({ id: nextGoalId++, name: "退休現金流專戶", monthly: 4000, years: 15, rate: 6.0, type: "cashflow" });
+    }
     renderGoals();
     recalcAll();
   }
 
   function removeGoal(id) {
-    if (goalsData.length <= 1) return;
-    goalsData = goalsData.filter((x) => x.id !== id);
+    if (s3Mode === "goal") {
+      if (goalsModeA.length <= 1) return;
+      goalsModeA = goalsModeA.filter((x) => x.id !== id);
+    } else {
+      if (goalsModeB.length <= 1) return;
+      goalsModeB = goalsModeB.filter((x) => x.id !== id);
+    }
     renderGoals();
     recalcAll();
   }
@@ -931,87 +947,71 @@
     document.getElementById("basicShieldCount").textContent = `已完成 ${basicChecked} / 4`;
     document.getElementById("advShieldCount").textContent = `已完成 ${advChecked} / 4`;
 
-    // 階段三：共用多目標清單的時間軸依序模擬（依目標期限由近到遠排序並各自套用獨立報酬率）
+    // 階段三：依模式 A 或模式 B 分流精算
     const payoutRate = Math.max(0.5, parseFloat(document.getElementById("payoutRateNum").value) || 5.0);
     const alertEl = document.getElementById("s3MainAlert");
 
     document.getElementById("capStartCash").textContent = fmtCur(deployableCash);
     document.getElementById("capMonthlyAmt").textContent = fmtCur(goalInvAmt) + " / 月";
 
-    let totalGoalAmount = 0;
-    let totalReqPmt = 0;
-    const pmtMap = {};
-    goalsData.forEach((g) => {
-      totalGoalAmount += g.amount;
-      const m = g.years * 12;
-      const rM = (g.rate / 100) / 12;
-      const pmt = g.amount > 0 ? Math.round(rM > 0 ? (g.amount * rM) / (Math.pow(1 + rM, m) - 1) : g.amount / m) : 0;
-      pmtMap[g.id] = pmt;
-      totalReqPmt += pmt;
-    });
-
-    // 逐月模擬（當月適用尚未到期的最近目標之獨立報酬率，到期即檢核與扣款）
-    const sortedGoals = [...goalsData].sort((a, b) => a.years - b.years);
-    const maxYears = Math.max(...goalsData.map((g) => g.years), 1);
-    let bal = deployableCash;
     let realizedGoalCashflowPrincipal = 0;
-    let totalCapShortfall = 0;
-    const statusMap = {};
-
-    for (let m = 1; m <= maxYears * 12; m++) {
-      const activeGoal = sortedGoals.find((g) => g.years * 12 >= m) || sortedGoals[sortedGoals.length - 1];
-      const rStep = activeGoal ? (activeGoal.rate / 100) / 12 : 0.05 / 12;
-      bal = bal * (1 + rStep) + goalInvAmt;
-
-      goalsData.forEach((g) => {
-        if (g.years * 12 === m) {
-          const availableAtDue = Math.round(bal);
-          if (bal >= g.amount) {
-            statusMap[g.id] = { ok: true, gap: 0, available: availableAtDue };
-            if (g.type === "spend") {
-              bal -= g.amount;
-            } else {
-              realizedGoalCashflowPrincipal += g.amount;
-            }
-          } else {
-            const gapAmt = Math.round(g.amount - bal);
-            statusMap[g.id] = { ok: false, gap: gapAmt, available: availableAtDue };
-            totalCapShortfall += gapAmt;
-            if (g.type === "spend") {
-              bal = 0;
-            } else {
-              realizedGoalCashflowPrincipal += availableAtDue;
-            }
-          }
-        }
-      });
-    }
-
-    // 更新每列目標卡片的即時回饋（依模式 A 或模式 B 切換顯示重點）
-    goalsData.forEach((g) => {
-      const fb = document.getElementById(`goalFb_${g.id}`);
-      if (!fb) return;
-      const typeTag = g.type === "spend" ? "一次性提領（到期花掉，不計入被動現金流）" : "長期現金流本金（計入被動現金流）";
-      const st = statusMap[g.id];
-      if (s3Mode === "goal") {
-        fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
-          <strong style="color:var(--primary-dark);">此項需每月提存：${fmtCur(pmtMap[g.id])} / 月</strong>`;
-      } else {
-        if (st && st.ok) {
-          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
-            <strong style="color:var(--accent-green);">✅ 照現況預算，${g.years} 年後預估累積 ${fmtCur(st.available)}（可如期達標）</strong>`;
-        } else {
-          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
-            <span class="red-inline">⚠️ 照現況預算，${g.years} 年後僅累積 ${fmtCur(st ? st.available : 0)}，尚差缺口 ${fmtCur(st ? st.gap : 0)}</span>`;
-        }
-      }
-    });
-
-    const surplusEarningAsset = Math.max(0, Math.round(bal) - realizedGoalCashflowPrincipal);
-    const totalEarningAsset = realizedGoalCashflowPrincipal + surplusEarningAsset;
+    let surplusEarningAsset = 0;
+    let reportGoalLines = [];
+    let reportBottomSummary = "";
 
     if (s3Mode === "goal") {
+      // 模式 A：輸入目標金額，逆向反推每月應提存金額
+      let totalGoalAmount = 0;
+      let totalReqPmt = 0;
+      const pmtMap = {};
+      goalsModeA.forEach((g) => {
+        totalGoalAmount += g.amount;
+        const m = g.years * 12;
+        const rM = (g.rate / 100) / 12;
+        const pmt = g.amount > 0 ? Math.round(rM > 0 ? (g.amount * rM) / (Math.pow(1 + rM, m) - 1) : g.amount / m) : 0;
+        pmtMap[g.id] = pmt;
+        totalReqPmt += pmt;
+      });
+
+      const sortedGoals = [...goalsModeA].sort((a, b) => a.years - b.years);
+      const maxYears = Math.max(...goalsModeA.map((g) => g.years), 1);
+      let bal = deployableCash;
+      const statusMap = {};
+
+      for (let m = 1; m <= maxYears * 12; m++) {
+        const activeGoal = sortedGoals.find((g) => g.years * 12 >= m) || sortedGoals[sortedGoals.length - 1];
+        const rStep = activeGoal ? (activeGoal.rate / 100) / 12 : 0.05 / 12;
+        bal = bal * (1 + rStep) + goalInvAmt;
+
+        goalsModeA.forEach((g) => {
+          if (g.years * 12 === m) {
+            const avail = Math.round(bal);
+            if (bal >= g.amount) {
+              statusMap[g.id] = { ok: true, gap: 0, avail };
+              if (g.type === "spend") bal -= g.amount;
+              else realizedGoalCashflowPrincipal += g.amount;
+            } else {
+              statusMap[g.id] = { ok: false, gap: Math.round(g.amount - bal), avail };
+              if (g.type === "spend") bal = 0;
+              else realizedGoalCashflowPrincipal += avail;
+            }
+          }
+        });
+      }
+
+      goalsModeA.forEach((g) => {
+        const fb = document.getElementById(`goalFb_${g.id}`);
+        if (fb) {
+          const typeTag = g.type === "spend" ? "一次性提領（到期花掉，不計入被動現金流）" : "長期現金流本金（計入被動現金流）";
+          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
+            <strong style="color:var(--primary-dark);">此項需每月提存：${fmtCur(pmtMap[g.id])} / 月</strong>`;
+        }
+      });
+
+      surplusEarningAsset = Math.max(0, Math.round(bal) - realizedGoalCashflowPrincipal);
+      const totalEarningAsset = realizedGoalCashflowPrincipal + surplusEarningAsset;
       const pmtGap = totalReqPmt - goalInvAmt;
+
       document.getElementById("s3Card1Label").textContent = "目標總需金額 ／ 每月建議提存";
       document.getElementById("s3Card1Val").innerHTML = pmtGap > 0
         ? `<span style="color:var(--accent-red);">${fmtCur(totalReqPmt)} / 月</span>`
@@ -1033,27 +1033,94 @@
         alertEl.className = "alert-box alert-green";
         alertEl.innerHTML = `<strong>目標配置充足：</strong>所有目標總需金額 <strong>${fmtCur(totalGoalAmount)}</strong>，每月建議提存 <strong>${fmtCur(totalReqPmt)}</strong>，目前每月預算（${fmtCur(goalInvAmt)}）已可完全支應（尚有 ${fmtCur(Math.abs(pmtGap))}/月 餘裕）。`;
       }
+
+      reportGoalLines = goalsModeA.map((g, i) => {
+        const gs = statusMap[g.id];
+        const txt = gs && gs.ok ? "可如期達成" : `屆時缺口 ${fmtCur(gs ? gs.gap : 0)}`;
+        return `${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（${g.years}年後 / 目標 ${fmtCur(g.amount)} / 年化 ${g.rate}%）→ ${txt}`;
+      });
+      reportBottomSummary = `達成全部目標每月建議提存：${fmtCur(totalReqPmt)}/月（目前累積預算：${fmtCur(goalInvAmt)}/月）`;
     } else {
-      // 模式 B：現況能力推算總結與紅字缺口提醒
-      document.getElementById("s3Card1Label").textContent = "現況每月累積預算 ／ 目標總需";
-      document.getElementById("s3Card1Val").textContent = `${fmtCur(goalInvAmt)} / 月`;
-      document.getElementById("s3Card1Sub").textContent = `對照全部目標總需金額：${fmtCur(totalGoalAmount)}`;
+      // 模式 B：輸入針對該筆目標之每月可投入金額 ＋ 計算時間軸重疊期間投入總計 ＋ 超出可投資預算紅色大字標示
+      const maxYearsB = Math.max(...goalsModeB.map((g) => g.years), 1);
+      let peakMonthlyInvest = 0;
+      let peakYearEnd = 0;
+      let overlapYearsList = [];
 
-      document.getElementById("s3Card2Label").textContent = `第 ${maxYears} 年期滿預估生息資產`;
+      // 逐年檢查重疊期間的每月投入金額總計
+      for (let y = 1; y <= maxYearsB; y++) {
+        const activeThisYear = goalsModeB.filter((g) => g.years >= y);
+        const sumMonthlyThisYear = activeThisYear.reduce((s, g) => s + g.monthly, 0);
+        if (sumMonthlyThisYear > peakMonthlyInvest) {
+          peakMonthlyInvest = sumMonthlyThisYear;
+          peakYearEnd = y;
+        }
+        if (sumMonthlyThisYear > goalInvAmt) {
+          overlapYearsList.push({ year: y, sum: sumMonthlyThisYear, over: sumMonthlyThisYear - goalInvAmt });
+        }
+      }
+
+      // 計算每筆目標期滿各自累積的金額
+      let totalSpentOut = 0;
+      const goalAccumMap = {};
+      goalsModeB.forEach((g) => {
+        const m = g.years * 12;
+        const rM = (g.rate / 100) / 12;
+        const fv = g.monthly > 0 ? Math.round(rM > 0 ? g.monthly * ((Math.pow(1 + rM, m) - 1) / rM) : g.monthly * m) : 0;
+        goalAccumMap[g.id] = fv;
+
+        if (g.type === "spend") {
+          totalSpentOut += fv;
+        } else {
+          realizedGoalCashflowPrincipal += fv;
+        }
+
+        const fb = document.getElementById(`goalFb_${g.id}`);
+        if (fb) {
+          const typeTag = g.type === "spend" ? "一次性提領（到期花掉，不計入被動現金流）" : "長期現金流本金（計入被動現金流）";
+          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
+            <strong style="color:var(--primary-dark);">每月投入 ${fmtCur(g.monthly)}，${g.years} 年後期滿預估累積：${fmtCur(fv)}</strong>`;
+        }
+      });
+
+      // 期初可投入餘額依平均報酬滾存至最長期限，並計入結餘生息資產
+      const avgRateB = goalsModeB.reduce((s, g) => s + g.rate, 0) / goalsModeB.length;
+      const fvInitialCash = Math.round(deployableCash * Math.pow(1 + (avgRateB / 100) / 12, maxYearsB * 12));
+      surplusEarningAsset = fvInitialCash;
+      const totalEarningAsset = realizedGoalCashflowPrincipal + surplusEarningAsset;
+      const overBudgetAmt = peakMonthlyInvest - goalInvAmt;
+
+      document.getElementById("s3Card1Label").textContent = "重疊期間最高每月投入總計";
+      document.getElementById("s3Card1Val").innerHTML = overBudgetAmt > 0
+        ? `<span style="color:var(--accent-red); font-size:1.5rem; font-weight:800;">${fmtCur(peakMonthlyInvest)} / 月</span>`
+        : `${fmtCur(peakMonthlyInvest)} / 月`;
+      document.getElementById("s3Card1Sub").textContent = `第 1 頁可投資預算上限：${fmtCur(goalInvAmt)} / 月`;
+
+      document.getElementById("s3Card2Label").textContent = "扣除一次性目標後，期滿保留生息資產";
       document.getElementById("s3Card2Val").textContent = fmtCur(totalEarningAsset);
-      document.getElementById("s3Card2Sub").textContent = `已依序扣除到期之一次性提領目標支出`;
+      document.getElementById("s3Card2Sub").textContent = `已扣除到期花掉之一次性支出 ${fmtCur(totalSpentOut)}`;
 
-      if (totalCapShortfall > 0) {
+      if (overBudgetAmt > 0) {
+        const minOverYear = overlapYearsList[0].year;
+        const maxOverYear = overlapYearsList[overlapYearsList.length - 1].year;
+        const periodTxt = minOverYear === maxOverYear ? `第 ${minOverYear} 年` : `第 ${minOverYear} ～ ${maxOverYear} 年`;
         alertEl.className = "alert-box alert-red";
         alertEl.innerHTML = `
-          <div><strong>⚠️ 現況能力壓力測試缺口提醒：</strong></div>
-          <div style="margin-top:4px;">以目前第一頁每月累積預算（${fmtCur(goalInvAmt)}/月）推進試算，所有目標總需金額 <span class="red-big">${fmtCur(totalGoalAmount)}</span>，各階段累計資金缺口共 <span class="red-big">${fmtCur(totalCapShortfall)}</span>。</div>
-          <div style="margin-top:4px;">若要填補缺口，建議將每月累積提存提高至 <span class="red-big">${fmtCur(totalReqPmt)} / 月</span>（尚差 <span class="red-big">${fmtCur(Math.max(0, totalReqPmt - goalInvAmt))} / 月</span>）。</div>
+          <div><strong>⚠️ 重疊期間投入金額超出可投資預算警示：</strong></div>
+          <div style="margin-top:4px;">在 <span class="red-big">${periodTxt}</span> 多個目標同時執行期間，每月合計需投入 <span class="red-big">${fmtCur(peakMonthlyInvest)} / 月</span>。</div>
+          <div style="margin-top:4px;">已超過第 1 頁設定的可投資部分（${fmtCur(goalInvAmt)}/月）達 <span class="red-big">${fmtCur(overBudgetAmt)} / 月</span>！請調降單筆投入金額或提高第 1 頁資產累積比例。</div>
         `;
       } else {
         alertEl.className = "alert-box alert-green";
-        alertEl.innerHTML = `<strong>現況能力測試全數達標：</strong>以目前第一頁每月累積預算（<strong>${fmtCur(goalInvAmt)}/月</strong>）按部就班執行，所有設定之人生目標（總額 <strong>${fmtCur(totalGoalAmount)}</strong>）皆可如期達成，期滿尚保留 <strong>${fmtCur(totalEarningAsset)}</strong> 生息資產！`;
+        alertEl.innerHTML = `<strong>預算配置安全無超支：</strong>所有目標在時間軸重疊期間，最高每月合計投入為 <strong>${fmtCur(peakMonthlyInvest)} / 月</strong>，未超過第 1 頁可投資預算（<strong>${fmtCur(goalInvAmt)} / 月</strong>），每月尚有 <strong>${fmtCur(Math.abs(overBudgetAmt))}</strong> 可彈性運用。`;
       }
+
+      reportGoalLines = goalsModeB.map((g, i) => {
+        return `${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（月投 ${fmtCur(g.monthly)} × ${g.years}年 / 年化 ${g.rate}%）→ 期滿預估累積 ${fmtCur(goalAccumMap[g.id])}`;
+      });
+      reportBottomSummary = overBudgetAmt > 0
+        ? `重疊期最高月投入 ${fmtCur(peakMonthlyInvest)}/月（超出可投資預算 ${fmtCur(overBudgetAmt)}/月）`
+        : `重疊期最高月投入 ${fmtCur(peakMonthlyInvest)}/月（符合可投資預算 ${fmtCur(goalInvAmt)}/月）`;
     }
 
     // 月被動現金流組成明細拆解
@@ -1121,17 +1188,11 @@
     document.getElementById("repCashGoal").textContent = fmtCur(safetyTarget);
     document.getElementById("repCashDiff").textContent = `${dCash >= 0 ? "+" : ""}${fmtCur(dCash)}`;
 
-    const goalLines = goalsData.map((g, i) => {
-      const gs = statusMap[g.id];
-      const txt = gs ? (gs.ok ? `可如期達成（屆時累積 ${fmtCur(gs.available)}）` : `屆時缺口 ${fmtCur(gs.gap)}`) : "";
-      return `${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（${g.years}年後 / ${fmtCur(g.amount)} / 年化 ${g.rate}%）→ <strong>${txt}</strong>`;
-    });
-
     document.getElementById("repGoalsSummaryBox").innerHTML = `
-      <strong>目標配置與八大防護執行彙整（${s3Mode === "goal" ? "目標導向回推" : "現況能力推算"}）：</strong><br />
-      ${goalLines.join("<br />")}
+      <strong>目標配置與八大防護執行彙整（${s3Mode === "goal" ? "模式 A：目標導向回推" : "模式 B：現況能力推算"}）：</strong><br />
+      ${reportGoalLines.map((l) => l.replace(/→ (.*)$/, "→ <strong>$1</strong>")).join("<br />")}
       <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">
-        • 達成全部目標每月建議提存：<strong>${fmtCur(totalReqPmt)} / 月</strong>（目前每月累積預算：<strong>${fmtCur(goalInvAmt)} / 月</strong>）<br />
+        • <strong>${reportBottomSummary}</strong><br />
         • 預估合計月被動現金流（折算率 ${payoutRate.toFixed(1)}%）：<strong>${fmtCur(totalMonthlyPassive)} / 月</strong>（抵繳生活低消 ${coverPct}%） ｜ 八大防護完成度：<strong>${totalChecked} / 8 項</strong>（基礎 ${basicChecked}/4 ｜ 高階 ${advChecked}/4）
       </div>
     `;
@@ -1140,15 +1201,15 @@
       activeInc, passiveInc, totalInc, actShare, pasShare, pureExp, existingIns, nowSurplus,
       goalLiveAmt, goalInsAmt, goalInvAmt, nowLivePct, nowInsPct, nowInvPct, alloc: { ...alloc },
       currentCash, safetyTarget, dCash, totalChecked, basicChecked, advChecked,
-      totalReqPmt, totalMonthlyPassive, coverPct, payoutRate,
-      goals: goalsData.map((g) => ({ ...g, status: statusMap[g.id] }))
+      totalMonthlyPassive, coverPct, payoutRate,
+      reportGoalLines, reportBottomSummary
     };
   }
 
   function downloadReportPNG() {
     const st = getComputedStyle(document.documentElement);
     const v = (k) => st.getPropertyValue(k).trim();
-    const scale = 2, W = 880, H = 815 + snap.goals.length * 26;
+    const scale = 2, W = 880, H = 820 + snap.reportGoalLines.length * 26;
     const canvas = document.createElement("canvas");
     canvas.width = W * scale; canvas.height = H * scale;
     const ctx = canvas.getContext("2d");
@@ -1234,19 +1295,18 @@
     });
 
     const by = ty + 220;
-    rr(54, by, 770, 114 + snap.goals.length * 26, 10, v("--bg-sub"), v("--border"));
+    rr(54, by, 770, 114 + snap.reportGoalLines.length * 26, 10, v("--bg-sub"), v("--border"));
     ctx.textAlign = "left"; ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 14.5px ${font}`;
     ctx.fillText("目標配置與八大防護執行摘要", 72, by + 26);
 
     ctx.fillStyle = v("--text-main"); ctx.font = `13px ${font}`;
-    snap.goals.forEach((g, i) => {
-      const stTxt = g.status && g.status.ok ? "可如期達成" : `屆時缺口 ${fmtCur(g.status ? g.status.gap : 0)}`;
-      ctx.fillText(`${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（${g.years}年後 / ${fmtCur(g.amount)} / 年化 ${g.rate}%）→ ${stTxt}`, 72, by + 52 + i * 26);
+    snap.reportGoalLines.forEach((line, i) => {
+      ctx.fillText(line, 72, by + 52 + i * 26);
     });
 
     ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 13.5px ${font}`;
-    const fy = by + 62 + snap.goals.length * 26;
-    ctx.fillText(`• 達成全部目標每月建議提存：${fmtCur(snap.totalReqPmt)}/月（目前累積預算：${fmtCur(snap.goalInvAmt)}/月）`, 72, fy);
+    const fy = by + 62 + snap.reportGoalLines.length * 26;
+    ctx.fillText(`• ${snap.reportBottomSummary}`, 72, fy);
     ctx.fillText(`• 預估月被動現金流（折算率 ${snap.payoutRate.toFixed(1)}%）：${fmtCur(snap.totalMonthlyPassive)}/月（抵繳低消 ${snap.coverPct}%） ｜ 八大防護：${snap.totalChecked}/8 項`, 72, fy + 24);
 
     const link = document.createElement("a");
