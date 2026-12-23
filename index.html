@@ -722,14 +722,49 @@
 
   function setPreset(l, v, s) { alloc = { live: l, inv: v, ins: s }; syncAllocUI(); recalcAll(); }
 
+    // 紀錄最後修改順序，避免修改第 2 格時把第 1 格蓋掉
+  let allocOrder = ["live", "inv", "ins"];
+
+  function balanceFromKey(changedKey, val) {
+    val = Math.max(0, Math.min(100, val));
+    alloc[changedKey] = val;
+
+    // 將剛修改的欄位排到最後，優先保留「先前剛填好的另一格」，只動最久沒改的那一格
+    allocOrder = allocOrder.filter((k) => k !== changedKey);
+    allocOrder.push(changedKey);
+
+    const lockedKey = allocOrder[1]; // 前一個剛填好的欄位（鎖住不動）
+    const flexKey = allocOrder[0];   // 最久沒動的欄位（用來補滿 100%）
+
+    let rem = 100 - val - alloc[lockedKey];
+    if (rem >= 0) {
+      alloc[flexKey] = rem;
+    } else {
+      // 若前兩格加總已超過 100%，才自動壓縮 lockedKey
+      alloc[flexKey] = 0;
+      alloc[lockedKey] = Math.max(0, 100 - val);
+    }
+    syncAllocUI();
+    recalcAll();
+  }
+
   ["Live", "Inv", "Ins"].forEach((name) => {
     const key = name.toLowerCase();
-    document.getElementById("pct" + name + "Num").addEventListener("input", (e) => balanceFromKey(key, parseInt(e.target.value, 10) || 0));
-    document.getElementById("pct" + name + "Range").addEventListener("input", (e) => balanceFromKey(key, parseInt(e.target.value, 10) || 0));
-    document.getElementById("amt" + name + "Input").addEventListener("input", (e) => {
+    document.getElementById("pct" + name + "Num").addEventListener("input", (e) => {
+      balanceFromKey(key, parseInt(e.target.value, 10) || 0);
+    });
+    document.getElementById("pct" + name + "Range").addEventListener("input", (e) => {
+      balanceFromKey(key, parseInt(e.target.value, 10) || 0);
+    });
+    // 金額輸入改在「失焦或按下 Enter」時才重新平衡比例，避免打字一半被反寫亂跳
+    const amtEl = document.getElementById("amt" + name + "Input");
+    amtEl.addEventListener("input", (e) => {
+      const d = e.target.value.replace(/[^\d]/g, "");
+      e.target.value = d ? parseInt(d, 10).toLocaleString("en-US") : "0";
+    });
+    amtEl.addEventListener("change", (e) => {
       const d = e.target.value.replace(/[^\d]/g, "");
       const amtVal = d ? parseInt(d, 10) : 0;
-      e.target.value = amtVal.toLocaleString("en-US");
       const totalInc = parseMoney("activeIncome") + parseMoney("passiveIncome");
       if (totalInc > 0) {
         const pct = Math.min(100, Math.round((amtVal / totalInc) * 100));
@@ -737,6 +772,7 @@
       }
     });
   });
+
 
   function applyActualExpToLive() {
     const totalInc = parseMoney("activeIncome") + parseMoney("passiveIncome");
