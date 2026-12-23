@@ -748,7 +748,7 @@
     recalcAll();
   }
 
-  ["Live", "Inv", "Ins"].forEach((name) => {
+   ["Live", "Inv", "Ins"].forEach((name) => {
     const key = name.toLowerCase();
     document.getElementById("pct" + name + "Num").addEventListener("input", (e) => {
       balanceFromKey(key, parseInt(e.target.value, 10) || 0);
@@ -756,22 +756,29 @@
     document.getElementById("pct" + name + "Range").addEventListener("input", (e) => {
       balanceFromKey(key, parseInt(e.target.value, 10) || 0);
     });
-    // 金額輸入改在「失焦或按下 Enter」時才重新平衡比例，避免打字一半被反寫亂跳
+
     const amtEl = document.getElementById("amt" + name + "Input");
-    amtEl.addEventListener("input", (e) => {
-      const d = e.target.value.replace(/[^\d]/g, "");
-      e.target.value = d ? parseInt(d, 10).toLocaleString("en-US") : "0";
-    });
-    amtEl.addEventListener("change", (e) => {
+    const handleAmtInput = (e) => {
       const d = e.target.value.replace(/[^\d]/g, "");
       const amtVal = d ? parseInt(d, 10) : 0;
+      e.target.value = d ? amtVal.toLocaleString("en-US") : "";
+
       const totalInc = parseMoney("activeIncome") + parseMoney("passiveIncome");
       if (totalInc > 0) {
         const pct = Math.min(100, Math.round((amtVal / totalInc) * 100));
         balanceFromKey(key, pct);
       }
+    };
+    amtEl.addEventListener("input", handleAmtInput);
+    amtEl.addEventListener("keyup", handleAmtInput);
+    amtEl.addEventListener("blur", (e) => {
+      if (!e.target.value.replace(/[^\d]/g, "")) {
+        e.target.value = "0";
+      }
+      recalcAll();
     });
   });
+
 
 
   function applyActualExpToLive() {
